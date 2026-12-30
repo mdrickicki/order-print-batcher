@@ -117,6 +117,7 @@ const CUTD=/\b(?:ORACAL|ORALITE)\W+(?:951|631|651|641|8500|8800|8300|5600|6510|7
 const WRAP=/(?:^|-)(?:OR(?:ACAL)?-(?:970RA|975)|AD-SW900|3M-(?:1080|2080|VCW\d*|7725SE|7225SE)|HX\w*|HEXIS|RW|RWRAPS|(?:SG|LIM|DDE|LBWK|PB|SD|ASSC|MM|MTX)\d{3}\w*|BL-WCV\w*)(?:-|$)/i;
 const GROUPS=[
  {id:'none',label:'Insurance lines (ignored)',st:'',t:(s,d)=>/insurance|(shipping|package) protection/i.test(d)},
+ {id:'kits',label:'App kits, Seal-It pens and edge sealers',st:'S',t:(s,d)=>isKit(s,d)},
  {id:'tint',label:'Precut window tint kits and windshield strips',st:'T',t:(s,d)=>/precut window tint|windshield strip/i.test(d)||/^(?:RV\d+-)?[0-9A-F]{4}-[0-9A-F]{4}(?:-|$)/i.test(s)||/^WS-STRIP/i.test(s)},
  {id:'precut',label:'Dash kits, pillar covers, light tint, PPF kits, decals',st:'P',t:(s,d)=>!(CUT.test(s)&&/\dft x/i.test(d))&&(/dash kit|pillar (cover|trim|post)|(head|tail|fog) ?lights? (tint|film|cover|kit)|precut ppf|ppf kit|precut paint|decal|graphics kit|stripe kit/i.test(d)||/(?:^|-)(?:DK|HT|TT|FT|PT)-[A-Z]/i.test(s)||/^PPF-\d/i.test(s))},
  {id:'rdig',label:'RDIG printed wraps',st:'D',t:(s,d)=>/(?:^|-)RDIG/i.test(s)||/print vinyl wrap/i.test(d)},
@@ -132,6 +133,10 @@ const GROUPS=[
  {id:'tool',label:'Tools, fluids, tapes and accessories',st:'S',t:(s,d)=>TOOLS.test(d)},
 ];
 const TOOLS=/squeegee|knife|blades?\b|gloves?\b|rapid (tac|prep|clear|remover)|application (kit|tool)|primer|adhesion promoter|knifeless|sealer|sealant|tool belt|pencil|wipes?\b|sleeve|heat gun|torch|magnet|cleaner|towel|spray|scraper|cutter|gift card|alcohol|applicator|tape\b|\btools?\b|weeder|ceramic (boost|coating)|thermometer|adhesive remover/i;
+// The app kit, Seal-It pen or edge sealer itself, not a film or precut kit that mentions one.
+function isKit(s,d){if(/^(?:Seal-?It|3M-(?:8520|3950|8914ES))\b/i.test(s))return true;
+ const h=d.replace(/(?:\bfor\b|\bwith\b|\bw\/|\binclud\w*|\+|\bplus\b|\bfree\b).*$/i,'');if(/precut|dash kit/i.test(h))return false;
+ return /\bseal[- ]?it\b|\bedge[- ]?seal(?:er|ant|ing|s)?\b/i.test(h)||(/\b(?:app|application|install|installation)\.? (?:tool )?kits?\b/i.test(h)&&!/\d ?(?:ft|in|"|') ?x ?\d/i.test(h))}
 function isFilm(s,d){return /window tint film|(paint|windshield|countertop|interior\b.*) ?protection film|protection film/i.test(d)||/(?:^|-)(?:PPF-[A-Z]|OBS-|ENCS)/i.test(s)}
 function groupOf(s,d,loc){for(const g of GROUPS)if(g.t(s,d))return g.id;
  if(/^R\d/.test(loc||''))return 'cut';if(/^(?:[A-Z0-9]+ )?W /.test(loc||''))return 'wrap';return ''}
