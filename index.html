@@ -121,10 +121,10 @@ const GROUPS=[
  {id:'none',label:'Insurance lines (ignored)',st:'',t:(s,d)=>/insurance|(shipping|package) protection/i.test(d)},
  {id:'kits',label:'App kits, Seal-It pens and edge sealers',st:'S',t:(s,d)=>isKit(s,d)},
  {id:'tint',label:'Precut window tint kits and windshield strips',st:'T',t:(s,d)=>/precut window tint|windshield strip/i.test(d)||/^(?:RV\d+-)?[0-9A-F]{4}-[0-9A-F]{4}(?:-|$)/i.test(s)||/^WS-STRIP/i.test(s)},
- {id:'ppfk',label:'Precut paint protection (PPF) kits',st:'F',t:(s,d)=>/precut ppf|ppf kit|precut paint/i.test(d)||/^PPF-\d/i.test(s)},
+ {id:'ppfk',label:'Precut paint protection (PPF) kits and door edge film',st:'F',t:(s,d)=>/precut ppf|ppf kit|precut paint|door edge (?:film|guard|protection)/i.test(d)||/^(?:PPF-\d|3M-08582)/i.test(s)},
  {id:'lightp',label:'Headlight and fog light protection kits',st:'F',t:(s,d)=>/(head|tail|fog) ?lights? protection/i.test(d)||/(?:^|-)[HF]P-[A-Z]/i.test(s)},
  {id:'dash',label:'Dash kits',st:'H',t:(s,d)=>/dash (trim )?kit/i.test(d)||/(?:^|-)DK-[A-Z]/i.test(s)},
- {id:'light',label:'Headlight, taillight and fog light tint',st:'L',t:(s,d)=>/(head|tail|fog) ?lights? (tint|film|cover|kit)/i.test(d)||/(?:^|-)(?:HT|TT|FT)-[A-Z]/i.test(s)},
+ {id:'light',label:'Headlight, taillight and fog light tint, Rtint smoke film',st:'L',t:(s,d)=>/(head|tail|fog) ?lights? (tint|film|cover|kit)|smoke vinyl film wrap/i.test(d)||/^rtint-s-/i.test(s)||/(?:^|-)(?:HT|TT|FT)-[A-Z]/i.test(s)},
  {id:'pillar',label:'Pillar trim and pillar covers',st:'I',t:(s,d)=>/pillar (cover|trim|post)/i.test(d)||/(?:^|-)PT-[A-Z]/i.test(s)},
  {id:'precut',label:'Decals, graphics and stripe kits',st:'P',t:(s,d)=>!(CUT.test(s)&&/\dft x/i.test(d))&&/decal|graphics kit|stripe kit/i.test(d)},
  {id:'rdig',label:'RDIG printed wraps',st:'D',t:(s,d)=>/(?:^|-)RDIG/i.test(s)||/print vinyl wrap/i.test(d)},
@@ -140,7 +140,7 @@ const GROUPS=[
  {id:'print',label:'Printable vinyl and laminate rolls',st:'W',t:(s,d)=>/printable|laminate|overlaminate/i.test(d)},
  {id:'tool',label:'Tools, fluids, tapes and accessories',st:'S',t:(s,d)=>TOOLS.test(d)},
 ];
-const TOOLS=/squeegee|knife|blades?\b|gloves?\b|rapid (tac|prep|clear|remover)|application (kit|tool)|primer|adhesion promoter|knifeless|sealer|sealant|tool belt|pencil|wipes?\b|sleeve|heat gun|torch|magnet|cleaner|towel|spray|scraper|cutter|gift card|alcohol|applicator|tape\b|\btools?\b|weeder|ceramic (boost|coating)|thermometer|adhesive remover/i;
+const TOOLS=/squeegee|knife|razors?\b(?! body)|blades?\b|gloves?\b|rapid (tac|prep|clear|remover)|application (kit|tool)|primer|adhesion promoter|knifeless|sealer|sealant|tool belt|pencil|wipes?\b|sleeve|heat gun|torch|magnet|cleaner|towel|spray|scraper|cutter|gift card|alcohol|applicator|tape\b|\btools?\b|weeder|ceramic (boost|coating)|thermometer|adhesive remover/i;
 // The app kit, Seal-It pen or edge sealer itself, not a film or precut kit that mentions one.
 function isKit(s,d){if(/^(?:Seal-?It|3M-(?:8520|3950|8914ES))\b/i.test(s))return true;
  const h=d.replace(/(?:\bfor\b|\bwith\b|\bw\/|\binclud\w*|\+|\bplus\b|\bfree\b).*$/i,'');if(/precut|dash kit/i.test(h))return false;
