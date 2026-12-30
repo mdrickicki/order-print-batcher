@@ -220,13 +220,13 @@ async function build(){
  slips.forEach(s=>{if(pasted.has(s.o))s.drp=true});slips.forEach(assign);
  let h=hist(),histBad=false;if(CLOUD)try{await within(ready,10000);if(!db)throw 0;h={};const q=await within(db.collection('runs').limit(1000).get(),10000);q.docs.forEach(d=>(d.data().orders||[]).forEach(o=>{h[o]=1}))}catch(e){histBad=true}
  const before=slips.filter(s=>h[s.o]),keep=$('skip').checked?slips.filter(s=>!h[s.o]):slips;
- const label=type==='H'?'On Hold':'Awaiting Shipment',tag=type==='H'?'OH':'AS',base=`${tag} ${when.d} ${when.t}`,src=await PDFDocument.load(bytes);
+ const label=type==='H'?'On Hold':'Awaiting Shipment',tag=type==='H'?'OH':'AS',base=`${label} ${when.d} ${when.t}`,src=await PDFDocument.load(bytes);
  const stations=[],batches=[];
  for(const k of ORDER){const S=keep.filter(s=>s.st===k);if(!S.length)continue;S.sort((a,b)=>b.az-a.az);S.forEach((s,i)=>s.n=i+1);
   batches.push({k,s:S,n:S.reduce((a,s)=>a+s.p.length,0),id:nameOf(k),total:S.length,az:S.filter(s=>s.az).length});
   stations.push({k,s:S,az:S.filter(s=>s.az).length,pages:S.reduce((a,s)=>a+s.p.length,0),items:S.reduce((a,s)=>a+units(s),0)})}
  for(const[b,B]of batches.entries()){$('busy').textContent=`Making stack ${b+1} of ${batches.length}`;const d=await PDFDocument.create(),font=await d.embedFont(StandardFonts.HelveticaBold);
-  B.name=`${tag}-${CODE[B.k]} ${when.d} ${when.t}`;d.setTitle(B.name,{showInWindowTitleBar:true});
+  B.name=`${base} - ${ST[B.k].replace('&','and')}`;d.setTitle(B.name,{showInWindowTitleBar:true});
   const pg=await d.copyPages(src,B.s.flatMap(s=>s.p));let i=0;
   for(const s of B.s)s.p.forEach((src0,j)=>{const p=d.addPage(pg[i++]),{width,height}=p.getSize();
    // Something already printed in the corner: shrink the slip a little toward the top to clear a strip.
